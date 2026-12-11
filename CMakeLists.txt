@@ -90,23 +90,23 @@ function(setup_library target)
 endfunction()
 
 add_library(newton_nd STATIC
-  src/precision_mod.f90
-  src/function_interfaces.f90
-  src/derivative_matrix.f90
-  src/Gaussian_elimination.f90
-  src/newton-nd.f90
+  lib/common/precision_mod.f90
+  lib/newton_nd/function_interfaces.f90
+  lib/newton_nd/derivative_matrix.f90
+  lib/newton_nd/Gaussian_elimination.f90
+  lib/newton_nd/newton-nd.f90
 )
 
 setup_library(newton_nd)
 configure_ode_target(newton_nd)
 
 add_library(ode_solver STATIC
-  src/step_count.f90
-  src/write_result.f90
+  lib/ode_solver/step_count.f90
+  lib/common/write_result.f90
   src/problem.f90
-  src/rhs_function_interface.f90
-  src/rk4.f90
-  src/adams.f90
+  lib/ode_solver/rhs_function_interface.f90
+  lib/ode_solver/rk4.f90
+  lib/ode_solver/adams.f90
 )
 
 setup_library(ode_solver)
