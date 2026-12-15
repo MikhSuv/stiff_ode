@@ -210,19 +210,24 @@ contains
   !   x - array of shape (0:m, size(x_0)); row i stores X(t_i), t_i = i*h.
   !
   ! The program stops with an error if Newton's method does not converge.
-  function solve_adams_implicit(f, x_0, h, t_end, n) result(x)
+  function solve_adams_implicit(f, x_0, h, t_end, n, max_iter) result(x)
     procedure(ode_rhs) :: f
     real(dp), intent(in) :: x_0(:)
     real(dp), intent(in) :: h
     real(dp), intent(in) :: t_end
     integer, intent(in) :: n
     real(dp), allocatable :: x(:, :)
+    integer, intent(in), optional :: max_iter
 
     real(dp) :: A(0:n-1), B(-1:n-2)
     real(dp) :: f_hist(0:n-1, size(x_0))
     real(dp) :: y_pred(size(x_0)), y_new(size(x_0))
     real(dp), allocatable :: startup(:, :)
     integer :: m, i, j, d
+    integer :: iterations
+
+    iterations = newton_max_iter
+    if(present(max_iter)) iterations = max_iter
 
     if (h <= 0.0_dp) error stop 'solve_adams_implicit: step h must be positive'
     if (t_end < 0.0_dp) error stop 'solve_adams_implicit: t_end must be non-negative'
@@ -271,7 +276,7 @@ contains
       y_pred = x(i, :) + h * matmul(A, f_hist)
 
       ! Corrector: Newton's method for the implicit relation.
-      y_new = newton_solve(adams_residual, y_pred, newton_max_iter)
+      y_new = newton_solve(adams_residual, y_pred, iterations)
       if (.not. all(abs(adams_residual(y_new)) < &
           newton_tol * max(1.0_dp, maxval(abs(y_new))))) then
         error stop 'solve_adams_implicit: Newton method did not converge'

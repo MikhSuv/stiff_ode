@@ -103,7 +103,6 @@ configure_ode_target(newton_nd)
 add_library(ode_solver STATIC
   lib/ode_solver/step_count.f90
   lib/common/write_result.f90
-  src/problem.f90
   lib/ode_solver/rhs_function_interface.f90
   lib/ode_solver/rk4.f90
   lib/ode_solver/adams.f90
@@ -113,13 +112,23 @@ setup_library(ode_solver)
 configure_ode_target(ode_solver)
 target_link_libraries(ode_solver PUBLIC newton_nd)
 
-add_executable(ode_solve
+add_library(stiff_ode_solver STATIC
+  src/problem.f90
+  src/rosenbrock.f90
+  src/predictor_corrector.f90
+)
+
+setup_library(stiff_ode_solver)
+configure_ode_target(stiff_ode_solver)
+target_link_libraries(stiff_ode_solver PUBLIC ode_solver)
+
+add_executable(stiff_ode_solve
   app/main.f90
 )
 
-target_link_libraries(ode_solve PRIVATE ode_solver)
-configure_ode_executable(ode_solve)
+target_link_libraries(stiff_ode_solve PRIVATE stiff_ode_solver)
+configure_ode_executable(stiff_ode_solve)
 
-# if(BUILD_TESTING)
-#   add_subdirectory(test)
-# endif()
+if(BUILD_TESTING)
+  add_subdirectory(test)
+endif()
